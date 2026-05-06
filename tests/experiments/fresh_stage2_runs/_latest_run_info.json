@@ -1,0 +1,10 @@
+{
+  "latest_run_id": "20260504_015121",
+  "latest_output_dir": "C:\\Users\\ASUS\\Desktop\\course-scheduling-system-main\\tests\\experiments\\fresh_stage2_runs\\20260504_015121",
+  "latest_population_path": "C:\\Users\\ASUS\\Desktop\\course-scheduling-system-main\\tests\\experiments\\fresh_stage2_runs\\_latest_stage2_population.json",
+  "run_mode": "continue_latest",
+  "stage2_generations": 10,
+  "stage2_best_id": "mut_g10_child_3",
+  "stage2_best_hard": 288,
+  "stage2_best_soft": 145904.6
+}

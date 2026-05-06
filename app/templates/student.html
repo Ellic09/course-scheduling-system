@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>学生端 - 课表查询</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <main class="shell">
+    <aside class="sidebar">
+      <div class="brand">排课系统</div>
+      <nav class="nav">
+        <a href="#" class="active">我的课表</a>
+        <a href="#">我的课程</a>
+        <a href="/student">切换学生</a>
+        <a href="/admin">教务端</a>
+      </nav>
+      <div class="profile">
+        <div class="avatar"></div>
+        <div>
+          <strong id="studentProfileName">学生</strong>
+          <span id="studentProfileCode">学号：--</span>
+          <span id="studentProfileMajor">专业：--</span>
+        </div>
+      </div>
+    </aside>
+
+    <section class="main" data-page="student" data-student-id="{{ student_id }}">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">学生端</p>
+          <h1>个人课表查询</h1>
+          <p class="muted">按周查看个人上课安排</p>
+        </div>
+      </header>
+
+      <div class="cards two">
+        <section class="card info-card">
+          <h3>学生信息</h3>
+          <div class="meta-grid">
+            <div><label>姓名</label><strong id="studentName">--</strong></div>
+            <div><label>学号</label><strong id="studentCode">--</strong></div>
+            <div><label>年级</label><strong id="studentGrade">--</strong></div>
+            <div><label>专业</label><strong id="studentMajor">--</strong></div>
+            <div><label>状态</label><strong id="studentStatus">--</strong></div>
+            <div><label>已排课程数</label><strong id="studentScheduleCount">0</strong></div>
+          </div>
+        </section>
+
+        <section class="card info-card">
+          <h3>课程统计</h3>
+          <div class="stat-row">
+            <div class="stat"><span>课表记录</span><strong id="studentStatSchedule">0</strong></div>
+            <div class="stat"><span>星期覆盖</span><strong id="studentStatDays">0</strong></div>
+            <div class="stat"><span>课程门数</span><strong id="studentStatCourses">0</strong></div>
+            <div class="stat"><span>教学班数</span><strong id="studentStatClasses">0</strong></div>
+          </div>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="card-head">
+          <h3>我的周课表（12节制）</h3>
+          <div class="toolbar">
+            <button class="btn" id="studentPrevWeek">上一周</button>
+            <button class="btn primary" id="studentWeekLabel">第 1 周</button>
+            <button class="btn" id="studentNextWeek">下一周</button>
+          </div>
+        </div>
+
+        <div id="studentEmptyNotice" class="muted" style="margin-bottom: 14px; display:none;">
+          暂无排课结果，请先在教务端完成排课。
+        </div>
+
+        <div class="full-timetable">
+          <div class="period-col">
+            <div class="period-head"></div>
+            <div class="period-cell">第1节</div>
+            <div class="period-cell">第2节</div>
+            <div class="period-cell">第3节</div>
+            <div class="period-cell">第4节</div>
+            <div class="period-cell">第5节</div>
+            <div class="period-cell">第6节</div>
+            <div class="period-cell">第7节</div>
+            <div class="period-cell">第8节</div>
+            <div class="period-cell">第9节</div>
+            <div class="period-cell">第10节</div>
+            <div class="period-cell">第11节</div>
+            <div class="period-cell">第12节</div>
+          </div>
+
+          <div class="full-grid-wrap">
+            <div class="day-row five-days">
+              <div>周一</div>
+              <div>周二</div>
+              <div>周三</div>
+              <div>周四</div>
+              <div>周五</div>
+            </div>
+            <div id="studentScheduleGrid" class="full-grid five-cols twelve-rows"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h3>我的课程列表</h3>
+        </div>
+
+        <table class="table">
+          <thead>
+            <tr>
+              <th>教学班号</th>
+              <th>课程名称</th>
+              <th>教师</th>
+              <th>教室</th>
+              <th>星期</th>
+              <th>开始节次</th>
+              <th>连续节数</th>
+              <th>周次</th>
+            </tr>
+          </thead>
+          <tbody id="studentCourseTableBody">
+            <tr>
+              <td colspan="8" class="muted">正在加载数据...</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </section>
+  </main>
+
+  <script src="/static/js/main.js"></script>
+</body>
+</html>

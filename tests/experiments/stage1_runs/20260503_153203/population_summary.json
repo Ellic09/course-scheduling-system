@@ -1,0 +1,314 @@
+[
+  {
+    "id": "base_6",
+    "parent_id": null,
+    "alpha": 0.31,
+    "hard_conflicts": 558,
+    "soft_score": 147855.99999999994,
+    "schedule_count": 232,
+    "day_load": {
+      "1": 137,
+      "2": 135,
+      "3": 0,
+      "4": 135,
+      "5": 4
+    },
+    "soft_weights": {
+      "time_quality": 9,
+      "friday_empty_pref": 8,
+      "wednesday_empty_pref": 9,
+      "day_structure": 5,
+      "halfday_distribution": 4,
+      "same_day_repeat": 6,
+      "student_day_load": 6,
+      "teacher_day_load": 3,
+      "room_ratio": 1
+    }
+  },
+  {
+    "id": "base_2",
+    "parent_id": null,
+    "alpha": 0.27,
+    "hard_conflicts": 559,
+    "soft_score": 159397.99999999988,
+    "schedule_count": 232,
+    "day_load": {
+      "1": 124,
+      "2": 140,
+      "3": 0,
+      "4": 130,
+      "5": 17
+    },
+    "soft_weights": {
+      "time_quality": 10,
+      "friday_empty_pref": 8,
+      "wednesday_empty_pref": 9,
+      "day_structure": 8,
+      "halfday_distribution": 8,
+      "same_day_repeat": 6,
+      "student_day_load": 4,
+      "teacher_day_load": 6,
+      "room_ratio": 2
+    }
+  },
+  {
+    "id": "base_8",
+    "parent_id": null,
+    "alpha": 0.18,
+    "hard_conflicts": 698,
+    "soft_score": 165478.59999999986,
+    "schedule_count": 232,
+    "day_load": {
+      "1": 125,
+      "2": 136,
+      "3": 2,
+      "4": 128,
+      "5": 20
+    },
+    "soft_weights": {
+      "time_quality": 8,
+      "friday_empty_pref": 6,
+      "wednesday_empty_pref": 10,
+      "day_structure": 9,
+      "halfday_distribution": 6,
+      "same_day_repeat": 7,
+      "student_day_load": 7,
+      "teacher_day_load": 7,
+      "room_ratio": 3
+    }
+  },
+  {
+    "id": "base_3",
+    "parent_id": null,
+    "alpha": 0.18,
+    "hard_conflicts": 748,
+    "soft_score": 162200.39999999985,
+    "schedule_count": 232,
+    "day_load": {
+      "1": 137,
+      "2": 137,
+      "3": 4,
+      "4": 115,
+      "5": 18
+    },
+    "soft_weights": {
+      "time_quality": 12,
+      "friday_empty_pref": 5,
+      "wednesday_empty_pref": 10,
+      "day_structure": 5,
+      "halfday_distribution": 5,
+      "same_day_repeat": 6,
+      "student_day_load": 6,
+      "teacher_day_load": 3,
+      "room_ratio": 4
+    }
+  },
+  {
+    "id": "refine_1",
+    "parent_id": "base_6",
+    "alpha": 0.12,
+    "hard_conflicts": 754,
+    "soft_score": 154006.1999999999,
+    "schedule_count": 232,
+    "day_load": {
+      "1": 104,
+      "2": 152,
+      "3": 0,
+      "4": 130,
+      "5": 25
+    },
+    "soft_weights": {
+      "time_quality": 9,
+      "friday_empty_pref": 8,
+      "wednesday_empty_pref": 9,
+      "day_structure": 5,
+      "halfday_distribution": 4,
+      "same_day_repeat": 6,
+      "student_day_load": 6,
+      "teacher_day_load": 3,
+      "room_ratio": 1
+    }
+  },
+  {
+    "id": "refine_4",
+    "parent_id": "base_3",
+    "alpha": 0.09,
+    "hard_conflicts": 777,
+    "soft_score": 168646.99999999985,
+    "schedule_count": 232,
+    "day_load": {
+      "1": 121,
+      "2": 139,
+      "3": 3,
+      "4": 128,
+      "5": 20
+    },
+    "soft_weights": {
+      "time_quality": 12,
+      "friday_empty_pref": 5,
+      "wednesday_empty_pref": 10,
+      "day_structure": 5,
+      "halfday_distribution": 5,
+      "same_day_repeat": 6,
+      "student_day_load": 6,
+      "teacher_day_load": 3,
+      "room_ratio": 4
+    }
+  },
+  {
+    "id": "base_5",
+    "parent_id": null,
+    "alpha": 0.2,
+    "hard_conflicts": 785,
+    "soft_score": 168467.19999999992,
+    "schedule_count": 232,
+    "day_load": {
+      "1": 127,
+      "2": 137,
+      "3": 2,
+      "4": 127,
+      "5": 18
+    },
+    "soft_weights": {
+      "time_quality": 12,
+      "friday_empty_pref": 7,
+      "wednesday_empty_pref": 8,
+      "day_structure": 7,
+      "halfday_distribution": 8,
+      "same_day_repeat": 7,
+      "student_day_load": 7,
+      "teacher_day_load": 3,
+      "room_ratio": 2
+    }
+  },
+  {
+    "id": "base_4",
+    "parent_id": null,
+    "alpha": 0.11,
+    "hard_conflicts": 786,
+    "soft_score": 146393.59999999992,
+    "schedule_count": 232,
+    "day_load": {
+      "1": 159,
+      "2": 121,
+      "3": 4,
+      "4": 111,
+      "5": 16
+    },
+    "soft_weights": {
+      "time_quality": 8,
+      "friday_empty_pref": 5,
+      "wednesday_empty_pref": 9,
+      "day_structure": 7,
+      "halfday_distribution": 7,
+      "same_day_repeat": 6,
+      "student_day_load": 5,
+      "teacher_day_load": 5,
+      "room_ratio": 1
+    }
+  },
+  {
+    "id": "base_1",
+    "parent_id": null,
+    "alpha": 0.16,
+    "hard_conflicts": 811,
+    "soft_score": 162083.79999999987,
+    "schedule_count": 232,
+    "day_load": {
+      "1": 142,
+      "2": 125,
+      "3": 2,
+      "4": 123,
+      "5": 19
+    },
+    "soft_weights": {
+      "time_quality": 11,
+      "friday_empty_pref": 8,
+      "wednesday_empty_pref": 10,
+      "day_structure": 5,
+      "halfday_distribution": 8,
+      "same_day_repeat": 5,
+      "student_day_load": 4,
+      "teacher_day_load": 6,
+      "room_ratio": 1
+    }
+  },
+  {
+    "id": "refine_2",
+    "parent_id": "base_2",
+    "alpha": 0.08,
+    "hard_conflicts": 833,
+    "soft_score": 169337.99999999988,
+    "schedule_count": 232,
+    "day_load": {
+      "1": 136,
+      "2": 139,
+      "3": 1,
+      "4": 119,
+      "5": 16
+    },
+    "soft_weights": {
+      "time_quality": 10,
+      "friday_empty_pref": 8,
+      "wednesday_empty_pref": 9,
+      "day_structure": 8,
+      "halfday_distribution": 8,
+      "same_day_repeat": 6,
+      "student_day_load": 4,
+      "teacher_day_load": 6,
+      "room_ratio": 2
+    }
+  },
+  {
+    "id": "refine_3",
+    "parent_id": "base_8",
+    "alpha": 0.07,
+    "hard_conflicts": 875,
+    "soft_score": 170511.3999999999,
+    "schedule_count": 232,
+    "day_load": {
+      "1": 158,
+      "2": 117,
+      "3": 3,
+      "4": 111,
+      "5": 22
+    },
+    "soft_weights": {
+      "time_quality": 8,
+      "friday_empty_pref": 6,
+      "wednesday_empty_pref": 10,
+      "day_structure": 9,
+      "halfday_distribution": 6,
+      "same_day_repeat": 7,
+      "student_day_load": 7,
+      "teacher_day_load": 7,
+      "room_ratio": 3
+    }
+  },
+  {
+    "id": "base_7",
+    "parent_id": null,
+    "alpha": 0.16,
+    "hard_conflicts": 887,
+    "soft_score": 159746.19999999984,
+    "schedule_count": 232,
+    "day_load": {
+      "1": 118,
+      "2": 143,
+      "3": 4,
+      "4": 129,
+      "5": 17
+    },
+    "soft_weights": {
+      "time_quality": 12,
+      "friday_empty_pref": 8,
+      "wednesday_empty_pref": 7,
+      "day_structure": 6,
+      "halfday_distribution": 8,
+      "same_day_repeat": 7,
+      "student_day_load": 5,
+      "teacher_day_load": 5,
+      "room_ratio": 4
+    }
+  }
+]

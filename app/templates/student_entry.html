@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>学生入口 - 排课系统</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <main class="shell">
+    <aside class="sidebar">
+      <div class="brand">排课系统</div>
+      <nav class="nav">
+        <a href="#" class="active">学生入口</a>
+        <a href="/teacher">教师入口</a>
+        <a href="/admin">教务端</a>
+      </nav>
+    </aside>
+
+    <section class="main">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">学生端</p>
+          <h1>学生身份确认</h1>
+          <p class="muted">请输入学生 ID，进入个人课表与课程查询页面</p>
+        </div>
+      </header>
+
+      <section class="card" style="max-width: 520px;">
+        <div class="card-head">
+          <h3>进入学生课表</h3>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <label style="font-size:14px; color:#71809b;">学生 ID（数据库主键，如 1, 2, 3...）</label>
+          <input
+            id="studentIdInput"
+            type="number"
+            placeholder="请输入学生 ID，例如 1"
+            style="height:44px; padding:0 12px; border:1px solid #e8edf7; border-radius:8px; font-size:14px;"
+          />
+
+          <button class="btn primary" id="goStudentBtn">进入学生端</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const input = document.getElementById("studentIdInput");
+      const btn = document.getElementById("goStudentBtn");
+
+      function goStudent() {
+        const studentId = input.value.trim();
+        if (!studentId) {
+          alert("请输入学生 ID");
+          return;
+        }
+        window.location.href = "/student/" + studentId;
+      }
+
+      btn.addEventListener("click", goStudent);
+      input.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          goStudent();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

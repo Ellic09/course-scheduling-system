@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>教务端 - 排课管理</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <main class="shell">
+    <aside class="sidebar">
+      <div class="brand">排课系统</div>
+      <nav class="nav">
+        <a href="#" class="nav-link active" data-tab="schedule">排课管理</a>
+        <a href="#" class="nav-link" data-tab="courses">课程管理</a>
+        <a href="#" class="nav-link" data-tab="classes">教学班</a>
+        <a href="#" class="nav-link" data-tab="rooms">教室资源</a>
+        <a href="#" class="nav-link" data-tab="result">排课结果</a>
+        <a href="#" class="nav-link" data-tab="manual">手动调课</a>
+        <a href="/student">学生入口</a>
+        <a href="/teacher">教师入口</a>
+      </nav>
+      <div class="profile">
+        <div class="avatar"></div>
+        <div>
+          <strong>教务管理员</strong>
+          <span>系统角色：Admin</span>
+        </div>
+      </div>
+    </aside>
+
+    <section class="main" data-page="admin">
+      <!-- ======== 排课管理 Tab ======== -->
+      <div id="tab-schedule" class="tab-content">
+        <header class="hero">
+          <div>
+            <p class="eyebrow">教务端</p>
+            <h1>排课运行与结果管理</h1>
+            <p class="muted">一键运行多算法融合排课，查看实时结果</p>
+          </div>
+          <div class="toolbar">
+            <button class="btn primary" id="runScheduleBtn">开始排课</button>
+          </div>
+        </header>
+
+        <section class="cards four">
+          <div class="card stat-card"><span>课程总数</span><strong id="summaryCourseCount">--</strong></div>
+          <div class="card stat-card"><span>教学班数</span><strong id="summaryTeachingClassCount">--</strong></div>
+          <div class="card stat-card"><span>教室总数</span><strong id="summaryClassroomCount">--</strong></div>
+          <div class="card stat-card"><span>排课记录数</span><strong id="summaryScheduleCount">--</strong></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h3>排课算法流程</h3>
+          </div>
+          <div class="stage-grid">
+            <div class="stage-box">
+              <label>第一阶段</label>
+              <strong>初始种群生成</strong>
+              <span>贪心算法生成多组初始排课方案</span>
+            </div>
+            <div class="stage-box">
+              <label>第二阶段</label>
+              <strong>遗传进化融合</strong>
+              <span>交叉+变异+修复，融合优良基因</span>
+            </div>
+            <div class="stage-box">
+              <label>第三阶段</label>
+              <strong>动态局部优化</strong>
+              <span>硬冲突修复与软约束提升交替</span>
+            </div>
+            <div class="stage-box">
+              <label>第四阶段</label>
+              <strong>硬冲突收尾</strong>
+              <span>集中清零剩余硬冲突</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ======== 课程管理 Tab ======== -->
+      <div id="tab-courses" class="tab-content" style="display:none">
+        <header class="hero">
+          <div>
+            <p class="eyebrow">课程管理</p>
+            <h1>课程信息一览</h1>
+            <p class="muted">查看所有课程的学分、学时、类型和排课模板参数</p>
+          </div>
+        </header>
+
+        <section class="card">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>课程编号</th>
+                <th>课程名称</th>
+                <th>学分</th>
+                <th>周学时</th>
+                <th>类型</th>
+                <th>选修</th>
+                <th>教室类型</th>
+                <th>上课次数</th>
+                <th>节次模式</th>
+                <th>周次类型</th>
+                <th>起止周</th>
+              </tr>
+            </thead>
+            <tbody id="courseTableBody">
+              <tr><td colspan="11" class="muted">正在加载...</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+
+      <!-- ======== 教学班 Tab ======== -->
+      <div id="tab-classes" class="tab-content" style="display:none">
+        <header class="hero">
+          <div>
+            <p class="eyebrow">教学班管理</p>
+            <h1>教学班信息</h1>
+            <p class="muted">查看所有教学班的课程、教师和选课人数</p>
+          </div>
+        </header>
+
+        <section class="card">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>教学班编号</th>
+                <th>课程名称</th>
+                <th>任课教师</th>
+                <th>选课人数</th>
+                <th>教学班类型</th>
+                <th>状态</th>
+              </tr>
+            </thead>
+            <tbody id="classTableBody">
+              <tr><td colspan="6" class="muted">正在加载...</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+
+      <!-- ======== 教室资源 Tab ======== -->
+      <div id="tab-rooms" class="tab-content" style="display:none">
+        <header class="hero">
+          <div>
+            <p class="eyebrow">教室资源</p>
+            <h1>教室信息</h1>
+            <p class="muted">查看所有教室的类型、容量和设备配置</p>
+          </div>
+        </header>
+
+        <section class="card">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>教室编号</th>
+                <th>名称</th>
+                <th>楼栋</th>
+                <th>容量</th>
+                <th>类型</th>
+                <th>设备</th>
+                <th>状态</th>
+              </tr>
+            </thead>
+            <tbody id="roomTableBody">
+              <tr><td colspan="7" class="muted">正在加载...</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+
+      <!-- ======== 排课结果 Tab ======== -->
+      <div id="tab-result" class="tab-content" style="display:none">
+        <header class="hero">
+          <div>
+            <p class="eyebrow">排课结果</p>
+            <h1>课表总览</h1>
+            <p class="muted">按周查看整体排课分布</p>
+          </div>
+          <div class="toolbar">
+            <button class="btn" id="adminPrevWeek">上一周</button>
+            <button class="btn primary" id="adminWeekLabel">第 1 周</button>
+            <button class="btn" id="adminNextWeek">下一周</button>
+          </div>
+        </header>
+
+        <div id="adminScheduleEmptyNotice" class="muted" style="margin-bottom: 14px; display:none;">
+          当前暂无排课结果，请先在"排课管理"中点击"开始排课"。
+        </div>
+
+        <section class="card">
+          <div class="card-head">
+            <h3>总课表视图（12节制）</h3>
+          </div>
+
+          <div class="full-timetable">
+            <div class="period-col">
+              <div class="period-head"></div>
+              <div class="period-cell">第1节</div>
+              <div class="period-cell">第2节</div>
+              <div class="period-cell">第3节</div>
+              <div class="period-cell">第4节</div>
+              <div class="period-cell">第5节</div>
+              <div class="period-cell">第6节</div>
+              <div class="period-cell">第7节</div>
+              <div class="period-cell">第8节</div>
+              <div class="period-cell">第9节</div>
+              <div class="period-cell">第10节</div>
+              <div class="period-cell">第11节</div>
+              <div class="period-cell">第12节</div>
+            </div>
+
+            <div class="full-grid-wrap">
+              <div class="day-row five-days">
+                <div>周一</div>
+                <div>周二</div>
+                <div>周三</div>
+                <div>周四</div>
+                <div>周五</div>
+              </div>
+              <div id="adminOverviewGrid" class="full-grid five-cols twelve-rows admin-overview-grid"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" style="margin-top: 18px;">
+          <div class="card-head">
+            <h3>排课明细表</h3>
+          </div>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>教学班号</th>
+                <th>课程名</th>
+                <th>教师</th>
+                <th>教室</th>
+                <th>星期</th>
+                <th>开始节次</th>
+                <th>连续节数</th>
+                <th>周次</th>
+              </tr>
+            </thead>
+            <tbody id="adminScheduleTableBody">
+              <tr><td colspan="8" class="muted">正在加载排课结果...</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+      <div id="tab-manual" class="tab-content" style="display:none">
+        <header class="hero">
+          <div>
+            <p class="eyebrow">手动调课</p>
+            <h1>人工干预调课</h1>
+            <p class="muted">对已排课结果进行手动调整，修改时间或教室，实时检测冲突</p>
+          </div>
+          <div class="toolbar">
+            <button class="btn" id="checkConflictsBtn">检测冲突</button>
+          </div>
+        </header>
+
+        <div id="manualConflictSummary" class="card conflict-summary-card" style="display:none;">
+          <div class="card-head">
+            <h3>冲突检测结果</h3>
+          </div>
+          <div id="manualConflictList"></div>
+        </div>
+
+        <section class="card">
+          <div class="card-head">
+            <h3>排课记录</h3>
+            <div class="toolbar">
+              <input type="text" id="manualSearchInput" placeholder="搜索课程/教师/教室..." class="search-input" />
+            </div>
+          </div>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>课程名</th>
+                <th>教师</th>
+                <th>教室</th>
+                <th>星期</th>
+                <th>开始节次</th>
+                <th>连续节数</th>
+                <th>周次</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="manualScheduleTableBody">
+              <tr><td colspan="9" class="muted">正在加载...</td></tr>
+            </tbody>
+          </table>
+          <div id="manualPagination" class="pagination"></div>
+        </section>
+      </div>
+
+      <div id="adjustModal" class="modal-overlay" style="display:none;">
+        <div class="modal-box">
+          <div class="modal-header">
+            <h3>调整排课</h3>
+            <button class="modal-close" id="adjustModalClose">&times;</button>
+          </div>
+          <div class="modal-body">
+            <div class="modal-info-grid">
+              <div class="info-item">
+                <label>课程</label>
+                <strong id="adjCourseName">--</strong>
+              </div>
+              <div class="info-item">
+                <label>教师</label>
+                <strong id="adjTeacherName">--</strong>
+              </div>
+              <div class="info-item">
+                <label>教学班</label>
+                <strong id="adjClassName">--</strong>
+              </div>
+              <div class="info-item">
+                <label>选课人数</label>
+                <strong id="adjClassSize">--</strong>
+              </div>
+            </div>
+
+            <div class="modal-form-grid">
+              <div class="form-group">
+                <label>星期</label>
+                <select id="adjWeekDay">
+                  <option value="1">周一</option>
+                  <option value="2">周二</option>
+                  <option value="3">周三</option>
+                  <option value="4">周四</option>
+                  <option value="5">周五</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>开始节次</label>
+                <select id="adjStartPeriod">
+                  <option value="1">第1节</option>
+                  <option value="2">第2节</option>
+                  <option value="3">第3节</option>
+                  <option value="4">第4节</option>
+                  <option value="5">第5节</option>
+                  <option value="6">第6节</option>
+                  <option value="7">第7节</option>
+                  <option value="8">第8节</option>
+                  <option value="9">第9节</option>
+                  <option value="10">第10节</option>
+                  <option value="11">第11节</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>教室</label>
+                <select id="adjClassroom"></select>
+                <div id="adjRoomWarning" class="warning-text" style="display:none;"></div>
+              </div>
+              <div class="form-group">
+                <label>周次</label>
+                <input type="text" id="adjWeeks" placeholder="如 1-5" />
+              </div>
+            </div>
+
+            <div id="adjConflictWarning" class="conflict-warning" style="display:none;">
+              <strong>冲突提示：</strong>
+              <ul id="adjConflictList"></ul>
+            </div>
+
+            <div id="adjAvailableHint" class="available-hint" style="display:none;">
+              <span class="dot green-dot"></span> 无冲突
+              <span class="dot yellow-dot"></span> 教师/教室冲突（仍可保存）
+              <span class="dot red-dot"></span> 不可用
+            </div>
+
+            <div class="modal-timetable-preview">
+              <div class="card-head">
+                <h3>当日课表预览</h3>
+              </div>
+              <div id="adjPreviewGrid" class="preview-grid"></div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn" id="adjCancelBtn">取消</button>
+            <button class="btn danger" id="adjDeleteBtn">删除此排课</button>
+            <button class="btn primary" id="adjSaveBtn">保存修改</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  <script src="/static/js/main.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      // Tab 切换
+      const navLinks = document.querySelectorAll('.nav-link[data-tab]');
+      navLinks.forEach(link => {
+        link.addEventListener('click', function (e) {
+          e.preventDefault();
+          const tab = this.dataset.tab;
+
+          navLinks.forEach(l => l.classList.remove('active'));
+          this.classList.add('active');
+
+          document.querySelectorAll('.tab-content').forEach(tc => {
+            tc.style.display = 'none';
+          });
+          const target = document.getElementById('tab-' + tab);
+          if (target) target.style.display = 'block';
+        });
+      });
+
+      // 加载课程数据
+      loadCourses();
+      loadTeachingClasses();
+      loadClassrooms();
+    });
+
+    async function loadCourses() {
+      try {
+        const resp = await fetch('/api/courses');
+        const courses = await resp.json();
+        const tbody = document.getElementById('courseTableBody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        courses.forEach(c => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${c.course_code || '--'}</td>
+            <td>${c.name || '--'}</td>
+            <td>${c.credit ?? '--'}</td>
+            <td>${c.hours_per_week ?? '--'}</td>
+            <td>${c.course_type || '--'}</td>
+            <td>${c.is_elective ? '是' : '否'}</td>
+            <td>${c.room_type_required || '--'}</td>
+            <td>${c.session_count ?? '--'}</td>
+            <td>${c.session_pattern || '--'}</td>
+            <td>${c.week_type || '--'}</td>
+            <td>${c.start_week ?? '-'}-${c.end_week ?? '-'}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (e) {
+        console.error('加载课程失败', e);
+      }
+    }
+
+    async function loadTeachingClasses() {
+      try {
+        const resp = await fetch('/api/teaching-classes');
+        const classes = await resp.json();
+        const tbody = document.getElementById('classTableBody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        classes.forEach(tc => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${tc.teaching_class_code || '--'}</td>
+            <td>${tc.course_name || '--'}</td>
+            <td>${tc.teacher_name || '--'}</td>
+            <td>${tc.actual_size ?? 0}</td>
+            <td>${tc.teaching_mode || '--'}</td>
+            <td>${tc.status || '--'}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (e) {
+        console.error('加载教学班失败', e);
+      }
+    }
+
+    async function loadClassrooms() {
+      try {
+        const resp = await fetch('/api/classrooms');
+        const rooms = await resp.json();
+        const tbody = document.getElementById('roomTableBody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        rooms.forEach(r => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${r.room_code || '--'}</td>
+            <td>${r.name || '--'}</td>
+            <td>${r.building || '--'}</td>
+            <td>${r.capacity ?? '--'}</td>
+            <td>${r.room_type || '--'}</td>
+            <td>${r.equipment || '--'}</td>
+            <td>${r.status || '--'}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (e) {
+        console.error('加载教室失败', e);
+      }
+    }
+  </script>
+</body>
+</html>
