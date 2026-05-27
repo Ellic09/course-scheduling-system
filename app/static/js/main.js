@@ -769,13 +769,18 @@ async function onAdjustFormChange() {
   const startPeriod = Number(document.getElementById('adjStartPeriod').value);
 
   try {
-    const resp = await fetch(`/api/schedule/${manualEditingId}/available-slots?classroom_id=${classroomId}`);
-    const data = await resp.json();
-    manualAvailableSlots = data.available_slots || [];
+  const weeks = document.getElementById('adjWeeks').value;
 
-    const currentSlot = manualAvailableSlots.find(
-      s => s.week_day === weekDay && s.start_period === startPeriod
-    );
+  const resp = await fetch(
+    `/api/schedule/${manualEditingId}/available-slots?classroom_id=${classroomId}&weeks=${encodeURIComponent(weeks)}`
+  );
+
+  const data = await resp.json();
+  manualAvailableSlots = data.available_slots || [];
+
+  const currentSlot = manualAvailableSlots.find(
+    s => s.week_day === weekDay && s.start_period === startPeriod
+  );
 
     const warningEl = document.getElementById('adjConflictWarning');
     const conflictListEl = document.getElementById('adjConflictList');
@@ -783,9 +788,9 @@ async function onAdjustFormChange() {
     const roomWarnEl = document.getElementById('adjRoomWarning');
 
     if (currentSlot) {
-      const conflicts = [];
-      if (currentSlot.teacher_conflict) conflicts.push('该时段教师已有其他排课');
-      if (currentSlot.room_conflict) conflicts.push('该时段教室已被占用');
+      const conflicts = (currentSlot.conflicts || []).map(c => {
+  return `${c.type}：${c.message || c.detail || ''}`;
+});
 
       if (conflicts.length > 0) {
         warningEl.style.display = 'block';
@@ -825,7 +830,7 @@ function renderPreviewGrid(weekDay, startPeriod) {
   const daySchedules = manualAllSchedules.filter(s => s.week_day === weekDay);
 
   const cellMap = {};
-  for (let row = 1; row <= 11; row++) {
+  for (let row = 1; row <= 12; row++) {
     for (let col = 1; col <= 5; col++) {
       cellMap[`${row}-${col}`] = [];
     }
@@ -848,7 +853,7 @@ function renderPreviewGrid(weekDay, startPeriod) {
   const table = document.createElement('div');
   table.className = 'preview-table';
 
-  for (let period = 1; period <= 11; period++) {
+  for (let period = 1; period <= 12; period++) {
     const row = document.createElement('div');
     row.className = 'preview-row';
 

@@ -100,7 +100,7 @@ class HybridScheduler(BaseScheduler):
         stage4_start = time.time()
         final_best = self.stage4_hard_finalize(
             seed_individual=stage3_best,
-            iterations=150
+            iterations=250
         )
 
         self.stage_stats['stage4'] = {
@@ -206,7 +206,7 @@ class HybridScheduler(BaseScheduler):
                     next_population.append(copy.deepcopy(ind))
                     used_keys.add(key)
 
-            # 生成 3 个交叉子代
+
             hard_pool = self.select_hard_elites(current_population, top_n=4)
             soft_pool = self.select_soft_elites(current_population, top_n=4)
 
@@ -1081,8 +1081,7 @@ class HybridScheduler(BaseScheduler):
             if room_b and room_b.capacity < tc_b.actual_size:
                 return None, float('inf')
             if room_a and room_a.room_type != tc_a.course.room_type_required:
-                if room_a.capacity < tc_a.actual_size:
-                    return None, float('inf')
+                return None, float('inf')
             if room_b and room_b.room_type != tc_b.course.room_type_required:
                 if room_b.capacity < tc_b.actual_size:
                     return None, float('inf')
@@ -1396,7 +1395,7 @@ class HybridScheduler(BaseScheduler):
 
         return current
 
-    def stage4_hard_finalize(self, seed_individual, iterations=150):
+    def stage4_hard_finalize(self, seed_individual, iterations=250):
         import copy
         import random
 

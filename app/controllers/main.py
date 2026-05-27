@@ -171,7 +171,13 @@ def get_available_slots(schedule_id):
         return jsonify({'error': '教学班不存在'}), 400
 
     duration = schedule.duration
-    current_classroom_id = request.args.get('classroom_id', schedule.classroom_id, type=int)
+    current_classroom_id = request.args.get(
+        'classroom_id',
+        schedule.classroom_id,
+        type=int
+    )
+    current_weeks = request.args.get('weeks', schedule.weeks)
+
     classroom = Classroom.query.get(current_classroom_id)
 
     room_type_ok = True
@@ -183,56 +189,44 @@ def get_available_slots(schedule_id):
         if tc.actual_size and classroom.capacity:
             room_capacity_ok = classroom.capacity >= tc.actual_size
 
-    all_schedules = Schedule.query.filter(Schedule.id != schedule_id).all()
-
-    teacher_occupied = set()
-    room_occupied = set()
-    class_occupied = set()
-
-    for s in all_schedules:
-        if s.teaching_class_id == tc.id:
-            for p in range(s.duration):
-                class_occupied.add((s.week_day, s.start_period + p))
-        if s.teaching_class and s.teaching_class.teacher_id == tc.teacher_id:
-            for p in range(s.duration):
-                teacher_occupied.add((s.week_day, s.start_period + p))
-        if s.classroom_id == current_classroom_id:
-            for p in range(s.duration):
-                room_occupied.add((s.week_day, s.start_period + p))
-
     available = []
+
     for day in range(1, 6):
         for start in range(1, 12 - duration + 2):
-            teacher_conflict = False
-            room_conflict = False
-            class_conflict = False
+            if not is_valid_time_block(start, duration):
+                continue
+            schedule_data = {
+                'teaching_class_id': schedule.teaching_class_id,
+                'classroom_id': current_classroom_id,
+                'week_day': day,
+                'start_period': start,
+                'duration': duration,
+                'weeks': current_weeks
+            }
 
-            for p in range(duration):
-                period = start + p
-                if (day, period) in teacher_occupied:
-                    teacher_conflict = True
-                if (day, period) in room_occupied:
-                    room_conflict = True
-                if (day, period) in class_occupied:
-                    class_conflict = True
+            conflicts = detect_single_schedule_conflicts(
+                schedule_data,
+                exclude_id=schedule.id
+            )
 
-            if not class_conflict:
-                available.append({
-                    'week_day': day,
-                    'start_period': start,
-                    'teacher_conflict': teacher_conflict,
-                    'room_conflict': room_conflict,
-                    'room_type_ok': room_type_ok,
-                    'room_capacity_ok': room_capacity_ok,
-                    'has_conflict': teacher_conflict or room_conflict
-                })
+            available.append({
+                'week_day': day,
+                'start_period': start,
+                'has_conflict': bool(conflicts),
+                'conflicts': conflicts,
+                'teacher_conflict': any(c['type'] == '教师冲突' for c in conflicts),
+                'room_conflict': any(c['type'] == '教室冲突' for c in conflicts),
+                'class_conflict': any(c['type'] == '教学班冲突' for c in conflicts),
+                'student_conflict': any(c['type'] == '学生冲突' for c in conflicts),
+                'room_type_ok': room_type_ok,
+                'room_capacity_ok': room_capacity_ok
+            })
 
     return jsonify({
         'available_slots': available,
         'room_type_ok': room_type_ok,
         'room_capacity_ok': room_capacity_ok
     })
-
 
 @bp.route('/api/schedule/<int:schedule_id>', methods=['PUT'])
 def update_schedule(schedule_id):
@@ -245,25 +239,68 @@ def update_schedule(schedule_id):
     new_weeks = data.get('weeks')
 
     if new_week_day is not None:
-        if not (1 <= new_week_day <= 7):
+        if not (1 <= new_week_day <= 5):
             return jsonify({'success': False, 'message': '星期无效'}), 400
         schedule.week_day = new_week_day
 
     if new_start_period is not None:
         if not (1 <= new_start_period <= 12):
             return jsonify({'success': False, 'message': '节次无效'}), 400
+
+        if not is_valid_time_block(new_start_period, schedule.duration):
+            return jsonify({'success': False, 'message': '节次组合不合法'}), 400
+
         schedule.start_period = new_start_period
 
     if new_classroom_id is not None:
         classroom = Classroom.query.get(new_classroom_id)
         if not classroom:
             return jsonify({'success': False, 'message': '教室不存在'}), 400
+
+        tc = schedule.teaching_class
+        course = tc.course if tc else None
+
+        if course and course.room_type_required and classroom.room_type:
+            if classroom.room_type != course.room_type_required:
+                return jsonify({
+                    'success': False,
+                    'message': '教室类型与课程要求不匹配'
+                }), 400
+
+        if tc and tc.actual_size and classroom.capacity:
+            if classroom.capacity < tc.actual_size:
+                return jsonify({
+                    'success': False,
+                    'message': '教室容量不足'
+                }), 400
+
         schedule.classroom_id = new_classroom_id
 
     if new_weeks is not None:
         schedule.weeks = new_weeks
 
     try:
+        schedule_data = {
+            'teaching_class_id': schedule.teaching_class_id,
+            'classroom_id': schedule.classroom_id,
+            'week_day': schedule.week_day,
+            'start_period': schedule.start_period,
+            'duration': schedule.duration,
+            'weeks': schedule.weeks
+        }
+
+        conflicts = detect_single_schedule_conflicts(
+            schedule_data,
+            exclude_id=schedule.id
+        )
+
+        if conflicts:
+            return jsonify({
+                'success': False,
+                'message': '调整后存在课表冲突',
+                'conflicts': conflicts
+            }), 400
+
         db.session.commit()
         return jsonify({'success': True, 'schedule': schedule.to_dict()})
     except Exception as e:
@@ -286,52 +323,185 @@ def delete_schedule(schedule_id):
 @bp.route('/api/schedules/conflicts', methods=['GET'])
 def get_schedule_conflicts():
     schedules = Schedule.query.all()
-
-    teacher_slots = {}
-    room_slots = {}
-    class_slots = {}
     conflicts = []
 
-    for s in schedules:
-        for p in range(s.duration):
-            period = s.start_period + p
+    for i in range(len(schedules)):
+        for j in range(i + 1, len(schedules)):
+            s1 = schedules[i]
+            s2 = schedules[j]
 
-            t_key = (s.teaching_class.teacher_id if s.teaching_class else None, s.week_day, period)
-            if t_key in teacher_slots:
-                conflicts.append({
-                    'type': '教师冲突',
-                    'schedule_id_1': teacher_slots[t_key],
-                    'schedule_id_2': s.id,
-                    'detail': f'教师ID {t_key[0]} 在{format_week_day(t_key[1])}第{period}节有重复排课'
-                })
-            else:
-                teacher_slots[t_key] = s.id
+            if s1.week_day != s2.week_day:
+                continue
 
-            r_key = (s.classroom_id, s.week_day, period)
-            if r_key in room_slots:
+            if not weeks_overlap(s1.weeks, s2.weeks):
+                continue
+
+            if not periods_overlap(
+                    s1.start_period,
+                    s1.duration,
+                    s2.start_period,
+                    s2.duration
+            ):
+                continue
+
+            tc1 = s1.teaching_class
+            tc2 = s2.teaching_class
+
+            student_ids_1 = get_student_ids_by_teaching_class(tc1)
+            student_ids_2 = get_student_ids_by_teaching_class(tc2)
+
+            if s1.classroom_id == s2.classroom_id:
                 conflicts.append({
                     'type': '教室冲突',
-                    'schedule_id_1': room_slots[r_key],
-                    'schedule_id_2': s.id,
-                    'detail': f'教室ID {r_key[0]} 在{format_week_day(r_key[1])}第{period}节有重复排课'
+                    'schedule_id_1': s1.id,
+                    'schedule_id_2': s2.id,
+                    'detail': '同一教室在相同周次、星期和节次内被重复占用'
                 })
-            else:
-                room_slots[r_key] = s.id
 
-            c_key = (s.teaching_class_id, s.week_day, period)
-            if c_key in class_slots:
+            if tc1 and tc2 and tc1.teacher_id == tc2.teacher_id:
+                conflicts.append({
+                    'type': '教师冲突',
+                    'schedule_id_1': s1.id,
+                    'schedule_id_2': s2.id,
+                    'detail': '同一教师在相同周次、星期和节次内被重复安排'
+                })
+
+            if s1.teaching_class_id == s2.teaching_class_id:
                 conflicts.append({
                     'type': '教学班冲突',
-                    'schedule_id_1': class_slots[c_key],
-                    'schedule_id_2': s.id,
-                    'detail': f'教学班ID {c_key[0]} 在{format_week_day(c_key[1])}第{period}节有重复排课'
+                    'schedule_id_1': s1.id,
+                    'schedule_id_2': s2.id,
+                    'detail': '同一教学班在相同周次、星期和节次内被重复安排'
                 })
-            else:
-                class_slots[c_key] = s.id
 
-    return jsonify({'conflicts': conflicts, 'count': len(conflicts)})
+            if student_ids_1 & student_ids_2:
+                conflicts.append({
+                    'type': '学生冲突',
+                    'schedule_id_1': s1.id,
+                    'schedule_id_2': s2.id,
+                    'detail': '存在相同学生在相同周次、星期和节次内参加多门课程'
+                })
+
+    return jsonify({
+        'conflicts': conflicts,
+        'count': len(conflicts)
+    })
 
 
 def format_week_day(day):
     map_ = {1: '周一', 2: '周二', 3: '周三', 4: '周四', 5: '周五', 6: '周六', 7: '周日'}
     return map_.get(day, '--')
+
+def parse_weeks(weeks_str):
+    if not weeks_str:
+        return set()
+
+    result = set()
+    for part in str(weeks_str).split(','):
+        part = part.strip()
+        if not part:
+            continue
+
+        if '-' in part:
+            start, end = part.split('-', 1)
+            result.update(range(int(start), int(end) + 1))
+        else:
+            result.add(int(part))
+
+    return result
+
+
+def weeks_overlap(weeks1, weeks2):
+    return bool(parse_weeks(weeks1) & parse_weeks(weeks2))
+
+
+def periods_overlap(start1, duration1, start2, duration2):
+    periods1 = set(range(start1, start1 + duration1))
+    periods2 = set(range(start2, start2 + duration2))
+    return bool(periods1 & periods2)
+
+def is_valid_time_block(start_period, duration):
+    end_period = start_period + duration - 1
+
+    if start_period < 1 or end_period > 12:
+        return False
+
+    valid_blocks = [(1, 4), (5, 8), (9, 12)]
+
+    return any(
+        start_period >= block_start and end_period <= block_end
+        for block_start, block_end in valid_blocks
+    )
+
+def get_student_ids_by_teaching_class(teaching_class):
+    if not teaching_class:
+        return set()
+
+    return {
+        enrollment.student_id
+        for enrollment in teaching_class.enrollments
+    }
+
+def detect_single_schedule_conflicts(schedule_data, exclude_id=None):
+    conflicts = []
+
+    target_tc = TeachingClass.query.get(schedule_data['teaching_class_id'])
+    if not target_tc:
+        return conflicts
+
+    target_student_ids = get_student_ids_by_teaching_class(target_tc)
+
+    query = Schedule.query
+
+    if exclude_id is not None:
+        query = query.filter(Schedule.id != exclude_id)
+
+    existing_schedules = query.all()
+
+    for existing in existing_schedules:
+        if existing.week_day != schedule_data['week_day']:
+            continue
+
+        if not weeks_overlap(existing.weeks, schedule_data['weeks']):
+            continue
+
+        if not periods_overlap(
+                existing.start_period,
+                existing.duration,
+                schedule_data['start_period'],
+                schedule_data['duration']
+        ):
+            continue
+
+        existing_tc = existing.teaching_class
+        existing_student_ids = get_student_ids_by_teaching_class(existing_tc)
+
+        if existing.classroom_id == schedule_data['classroom_id']:
+            conflicts.append({
+                'type': '教室冲突',
+                'schedule_id': existing.id,
+                'message': '同一教室在相同周次和节次内被重复占用'
+            })
+
+        if existing_tc and existing_tc.teacher_id == target_tc.teacher_id:
+            conflicts.append({
+                'type': '教师冲突',
+                'schedule_id': existing.id,
+                'message': '同一教师在相同周次和节次内被重复安排'
+            })
+
+        if existing.teaching_class_id == schedule_data['teaching_class_id']:
+            conflicts.append({
+                'type': '教学班冲突',
+                'schedule_id': existing.id,
+                'message': '同一教学班在相同周次和节次内被重复安排'
+            })
+
+        if target_student_ids & existing_student_ids:
+            conflicts.append({
+                'type': '学生冲突',
+                'schedule_id': existing.id,
+                'message': '存在相同学生在相同周次和节次内参加多门课程'
+            })
+
+    return conflicts
